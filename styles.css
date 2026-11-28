@@ -523,13 +523,19 @@ main {
   line-height: 1.5;
 }
 
-/* ---------- Privacy panel (inverted, both themes) ---------- */
+/* ---------- Privacy panel (light in light mode, inverted in dark) ---------- */
 
 .privacy-panel {
-  background: var(--ink-bg);
-  border: 1px solid var(--ink-border);
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   padding: 40px 36px;
+  color: var(--text);
+}
+
+[data-theme="dark"] .privacy-panel {
+  background: var(--ink-bg);
+  border-color: var(--ink-border);
   color: var(--ink-text);
 }
 
@@ -539,7 +545,7 @@ main {
 }
 
 .privacy-head .eyebrow {
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .privacy-head h2 {
@@ -547,14 +553,18 @@ main {
   font-size: var(--text-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--ink-text);
 }
 
 .privacy-head p {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-base);
   line-height: 1.7;
+}
+
+[data-theme="dark"] .privacy-head .eyebrow,
+[data-theme="dark"] .privacy-head p {
+  color: var(--ink-muted);
 }
 
 .privacy-cols {
@@ -564,24 +574,32 @@ main {
 }
 
 .privacy-col {
-  border: 1px solid var(--ink-border);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--ink-surface);
+  background: var(--surface-solid);
   padding: 16px;
+}
+
+[data-theme="dark"] .privacy-col {
+  border-color: var(--ink-border);
+  background: var(--ink-surface);
 }
 
 .privacy-col h3 {
   margin: 0 0 6px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--ink-text);
 }
 
 .privacy-col p {
   margin: 0;
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-sm);
   line-height: 1.5;
+}
+
+[data-theme="dark"] .privacy-col p {
+  color: var(--ink-muted);
 }
 
 .privacy-note {
@@ -591,19 +609,28 @@ main {
 }
 
 .privacy-note .eyebrow {
-  color: var(--ink-muted);
+  color: var(--muted);
 }
 
 .privacy-note p {
   margin: 8px 0 0;
-  color: var(--ink-muted);
+  color: var(--muted);
   font-size: var(--text-sm);
   line-height: 1.7;
 }
 
 .privacy-note strong {
-  color: var(--ink-text);
+  color: var(--text);
   font-weight: 650;
+}
+
+[data-theme="dark"] .privacy-note .eyebrow,
+[data-theme="dark"] .privacy-note p {
+  color: var(--ink-muted);
+}
+
+[data-theme="dark"] .privacy-note strong {
+  color: var(--ink-text);
 }
 
 /* ---------- Install ---------- */
