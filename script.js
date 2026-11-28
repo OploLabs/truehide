@@ -1,5 +1,4 @@
-/* Homepage behavior: PWA install button.
-   (Footer year is updated by shared/base.js on every page.) */
+/* Homepage behavior: PWA install button. */
 
 (function () {
   const installButton = document.querySelector(".install-button");
@@ -31,4 +30,16 @@
     if (installButton) installButton.hidden = true;
     if (installHint) installHint.hidden = true;
   });
+  /* Duplicate cards for seamless loop; clones are presentational copies,
+     hidden from assistive technology and removed from the tab order. */
+  const track = document.getElementById("carouselTrack");
+  if (track) {
+    const cards = Array.from(track.children);
+    cards.forEach(card => {
+      const clone = card.cloneNode(true);
+      clone.setAttribute("aria-hidden", "true");
+      clone.setAttribute("tabindex", "-1");
+      track.appendChild(clone);
+    });
+  }
 })();

@@ -321,15 +321,18 @@ Note: `npm test` does not include `test:privacy`; run that separately.
 
 | Test Suite               | Result                 |
 | ------------------------ | ---------------------- |
-| Chromium E2E             | 52/52 passed           |
-| Firefox E2E              | 52/52 passed           |
+| Chromium E2E             | 53/53 passed           |
+| Firefox E2E              | 53/53 passed           |
 | Unit tests               | 1/1 passed             |
 | Asset integrity          | 11/11 passed           |
 | Privacy tests            | 3/3 passed per browser |
 | Offline tests            | 2/2 passed per browser |
 | Accessibility axe checks | 6/6 passed per browser |
 
-**104 successful E2E test executions across Chromium and Firefox.**
+**106 successful E2E test executions across Chromium and Firefox.**
+
+E2E coverage includes the homepage project carousel (seamless loop, hover
+pause/resume, and mobile behavior in `test/e2e/carousel.spec.mjs`).
 
 ### What is tested?
 
@@ -502,6 +505,7 @@ The project currently includes:
 
 - Four independent applications.
 - Shared UI components and design system.
+- Continuously looping project carousel on the homepage.
 - Local PDF and image processing.
 - Offline application support.
 - PWA functionality.

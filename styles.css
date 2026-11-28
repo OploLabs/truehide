@@ -168,6 +168,8 @@ main {
   line-height: 1.6;
 }
 
+/* Spec strip */
+
 .spec-strip {
   list-style: none;
   margin: 52px auto 0;
@@ -218,36 +220,61 @@ main {
   color: var(--muted);
 }
 
-/* ---------- Tools ---------- */
+/* ---------- Carousel ---------- */
 
-.tool-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--sp-4);
-}
-
-.tool-card {
-  display: block;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--surface-solid);
+.carousel {
   overflow: hidden;
-  transition:
-    transform 0.2s var(--ease),
-    border-color 0.2s;
+  width: 100%;
+  position: relative;
 }
 
-.tool-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--border-strong);
+.carousel-track {
+  display: flex;
+  gap: var(--sp-4);
+  /* Padding equal to one gap makes the track width a multiple of
+     (card + gap), so translateX(-50%) lands exactly on the
+     boundary between the original and duplicated sets — a seamless loop. */
+  padding-right: var(--sp-4);
+  animation: scroll 20s linear infinite;
+  width: max-content;
 }
+
+.carousel:hover .carousel-track {
+  animation-play-state: paused;
+}
+
+@keyframes scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Fixed compact card width; adapts on mobile while every card stays
+   the same size (required for the -50% loop to remain seamless). */
+.carousel-track .tool-card {
+  flex: 0 0 280px;
+  width: 280px;
+}
+
+@media (max-width: 600px) {
+  .carousel-track .tool-card {
+    flex-basis: 240px;
+    width: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel-track {
+    animation: none;
+  }
+}
+
 
 .tool-card:focus-visible {
   outline-offset: 3px;
 }
 
 .tool-visual {
-  height: 170px;
+  height: 116px;
   display: grid;
   place-items: center;
   border-bottom: 1px solid var(--border);
@@ -255,17 +282,18 @@ main {
 }
 
 /* mock: document page with redaction bar */
+
 .mock-page {
-  width: 96px;
-  height: 126px;
-  padding: 16px 13px;
+  width: 72px;
+  height: 100px;
+  padding: 12px 10px;
   background: #ffffff;
   border-radius: 3px;
-  box-shadow: 0 10px 24px rgba(20, 30, 50, 0.16);
-  transform: rotate(-4deg);
+  box-shadow: 0 6px 16px rgba(20, 30, 50, 0.12);
+  transform: rotate(-2deg);
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 6px;
 }
 
 [data-theme="dark"] .mock-page {
@@ -273,46 +301,47 @@ main {
 }
 
 .mock-page i {
-  height: 4px;
-  border-radius: 3px;
+  height: 3px;
+  border-radius: 2px;
   background: #d9dbe3;
 }
 
 .mock-page i:nth-child(1) {
-  width: 88%;
+  width: 85%;
 }
 
 .mock-page i:nth-child(2) {
-  width: 74%;
+  width: 70%;
 }
 
 .mock-page i:nth-child(4) {
-  width: 82%;
+  width: 78%;
 }
 
 .mock-page i:nth-child(5) {
-  width: 58%;
+  width: 55%;
 }
 
 .mock-redact {
-  height: 10px !important;
+  height: 8px !important;
   background: #17191f !important;
   border-radius: 2px !important;
-  width: 86%;
+  width: 80%;
 }
 
 /* mock: pixelated mosaic with one solid block */
+
 .mock-mosaic {
-  width: 138px;
-  height: 98px;
+  width: 110px;
+  height: 78px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
-  transform: rotate(-4deg);
+  gap: 2px;
+  transform: rotate(-2deg);
 }
 
 .mock-mosaic i {
-  border-radius: 3px;
+  border-radius: 2px;
   background: linear-gradient(135deg, #5d7bce, #a7b3df);
 }
 
@@ -329,22 +358,23 @@ main {
 }
 
 /* mock: metadata tag list with one line struck through */
+
 .meta-visual {
   padding: 0;
 }
 
 .mock-meta {
-  width: 128px;
-  height: 96px;
-  padding: 11px 12px;
+  width: 100px;
+  height: 74px;
+  padding: 9px 8px;
   background: #ffffff;
   border-radius: 5px;
-  box-shadow: 0 10px 24px rgba(20, 30, 50, 0.16);
-  transform: rotate(-4deg);
+  box-shadow: 0 6px 16px rgba(20, 30, 50, 0.12);
+  transform: rotate(-2deg);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 7px;
+  gap: 5px;
 }
 
 [data-theme="dark"] .mock-meta {
@@ -352,21 +382,21 @@ main {
 }
 
 .mock-meta i {
-  height: 4px;
-  border-radius: 3px;
+  height: 3px;
+  border-radius: 2px;
   background: #d9dbe3;
 }
 
 .mock-meta i:nth-child(1) {
-  width: 92%;
+  width: 90%;
 }
 
 .mock-meta i:nth-child(2) {
-  width: 70%;
+  width: 65%;
 }
 
 .mock-meta-gone {
-  width: 84% !important;
+  width: 80% !important;
   position: relative;
 }
 
@@ -382,10 +412,11 @@ main {
 }
 
 /* mock: crop frame */
+
 .mock-crop {
   position: relative;
-  width: 128px;
-  height: 94px;
+  width: 100px;
+  height: 72px;
   border-radius: 5px;
   background:
     linear-gradient(135deg, #cfd8e8, #e3e7f0) center/cover,
@@ -395,36 +426,38 @@ main {
 
 .mock-crop-frame {
   position: absolute;
-  inset: 14px 22px;
+  inset: 10px 14px;
   border: 2px solid #3f6fd8;
-  box-shadow: 0 0 0 400px rgba(23, 25, 31, 0.35);
+  box-shadow: 0 0 0 300px rgba(23, 25, 31, 0.35);
 }
 
 .mock-crop-frame::before {
   content: "";
   position: absolute;
-  right: -6px;
-  top: -6px;
-  width: 9px;
-  height: 9px;
+  right: -5px;
+  top: -5px;
+  width: 7px;
+  height: 7px;
   border-radius: 2px;
   background: #3f6fd8;
 }
 
+/* ---------- Tool meta ---------- */
+
 .tool-meta {
-  padding: 18px 19px 20px;
+  padding: 14px 15px 16px;
 }
 
 .tool-index {
   color: var(--subtle);
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 9px;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .tool-meta h3 {
-  margin: 8px 0 7px;
+  margin: 6px 0 5px;
   font-size: var(--text-lg);
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -432,17 +465,17 @@ main {
 
 .tool-meta p {
   margin: 0;
-  min-height: 66px;
+  min-height: 50px;
   color: var(--muted);
-  font-size: var(--text-sm);
-  line-height: 1.65;
+  font-size: var(--text-xs);
+  line-height: 1.5;
 }
 
 .tool-link {
   display: inline-block;
-  margin-top: 14px;
+  margin-top: 12px;
   color: var(--accent);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   font-weight: 600;
 }
 
@@ -461,24 +494,24 @@ main {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface-solid);
-  padding: 20px;
+  padding: 16px;
 }
 
 .step-num {
   display: inline-block;
   color: var(--accent);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.1em;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  padding: 4px 8px;
+  padding: 3px 6px;
 }
 
 .how-steps h3 {
-  margin: 14px 0 8px;
+  margin: 10px 0 6px;
   font-size: var(--text-md);
   font-weight: 700;
 }
@@ -487,7 +520,7 @@ main {
   margin: 0;
   color: var(--muted);
   font-size: var(--text-sm);
-  line-height: 1.65;
+  line-height: 1.5;
 }
 
 /* ---------- Privacy panel (inverted, both themes) ---------- */
@@ -496,13 +529,13 @@ main {
   background: var(--ink-bg);
   border: 1px solid var(--ink-border);
   border-radius: var(--radius-xl);
-  padding: 44px 40px;
+  padding: 40px 36px;
   color: var(--ink-text);
 }
 
 .privacy-head {
-  max-width: 640px;
-  margin-bottom: 34px;
+  max-width: 600px;
+  margin-bottom: 28px;
 }
 
 .privacy-head .eyebrow {
@@ -510,7 +543,7 @@ main {
 }
 
 .privacy-head h2 {
-  margin: 12px 0 10px;
+  margin: 8px 0 8px;
   font-size: var(--text-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -533,20 +566,20 @@ main {
   border: 1px solid var(--ink-border);
   border-radius: var(--radius-lg);
   background: var(--ink-surface);
-  padding: 18px;
+  padding: 16px;
 }
 
 .privacy-col h3 {
-  margin: 0 0 8px;
-  font-size: 14.5px;
-  font-weight: 650;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .privacy-col p {
   margin: 0;
   color: var(--ink-muted);
   font-size: var(--text-sm);
-  line-height: 1.65;
+  line-height: 1.5;
 }
 
 .privacy-note {
@@ -564,7 +597,6 @@ main {
   color: var(--ink-muted);
   font-size: var(--text-sm);
   line-height: 1.7;
-  max-width: 720px;
 }
 
 .privacy-note strong {
@@ -583,7 +615,7 @@ main {
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--surface-solid);
-  padding: 28px 30px;
+  padding: 24px 26px;
 }
 
 .install-row .eyebrow {
@@ -591,48 +623,43 @@ main {
 }
 
 .install-row h2 {
-  margin: 12px 0 8px;
+  margin: 8px 0 6px;
   font-size: var(--text-lg);
   font-weight: 700;
 }
 
 .install-row p {
   margin: 0;
-  max-width: 480px;
+  max-width: 440px;
   color: var(--muted);
   font-size: var(--text-sm);
-  line-height: 1.65;
-}
-
-.install-button {
-  min-height: 44px;
-  padding: 0 22px;
-  font-size: var(--text-base);
-}
-
-.install-hint {
-  margin: 12px 0 0;
-  color: var(--subtle);
-  font-size: var(--text-xs);
+  line-height: 1.5;
 }
 
 /* ---------- Responsive ---------- */
 
 @media (max-width: 900px) {
-  .tool-grid,
+  .tool-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .how-steps,
   .privacy-cols {
     grid-template-columns: 1fr;
   }
 
   .privacy-panel {
-    padding: 32px 24px;
+    padding: 28px 20px;
   }
 }
 
 @media (max-width: 560px) {
   main {
     padding-top: 48px;
+  }
+
+  .tool-grid {
+    grid-template-columns: 1fr;
   }
 
   .hero {
@@ -644,10 +671,33 @@ main {
   }
 
   .install-row {
-    padding: 22px;
+    padding: 20px;
   }
 
   .install-row .button {
     width: 100%;
   }
+}
+
+/* ---------- Motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Utilities ---------- */
+
+[hidden] {
+  display: none !important;
+}
+
+.hidden {
+  display: none !important;
 }

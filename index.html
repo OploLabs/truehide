@@ -46,7 +46,7 @@
         </button>
 
         <div class="island-menu" id="islandMenu">
-          <a href="./app/trueflatten/">TrueFlatten</a>
+          <a href="./">TrueFlatten</a>
           <a href="./app/trueblur/">TrueBlur</a>
           <a href="./app/truecrop/">TrueCrop</a>
           <a href="./app/truemetadata/">TrueMetadata</a>
@@ -101,13 +101,13 @@
           <div class="demo-window">
             <div class="demo-chrome">
               <span class="demo-dot"></span><span class="demo-dot"></span
-              ><span class="demo-dot"></span>
+104:               ><span class="demo-dot"></span>
               <span class="demo-title">contract-v3.pdf</span>
             </div>
             <div class="demo-page">
               <div class="demo-lines">
                 <i style="width: 92%"></i><i style="width: 84%"></i
-                ><i style="width: 88%"></i>
+109:                 ><i style="width: 88%"></i>
                 <i class="demo-redacted">
                   <span>4129-7710 · · · ·</span>
                 </i>
@@ -144,76 +144,78 @@
           </p>
         </div>
 
-        <div class="tool-grid">
-          <a class="tool-card" href="./app/trueflatten/">
-            <div class="tool-visual flatten-visual">
-              <div class="mock-page">
-                <i></i><i></i><i class="mock-redact"></i><i></i><i></i>
+        <div class="carousel">
+          <div class="carousel-track" id="carouselTrack">
+            <a class="tool-card" href="./app/trueflatten/">
+              <div class="tool-visual flatten-visual">
+                <div class="mock-page">
+                  <i></i><i></i><i class="mock-redact"></i><i></i><i></i>
+                </div>
               </div>
-            </div>
-            <div class="tool-meta">
-              <span class="tool-index">01 · Documents</span>
-              <h3>TrueFlatten</h3>
-              <p>
-                Redact a PDF, then flatten every page into an image so the
-                hidden text is physically gone — not just covered.
-              </p>
-              <span class="tool-link">Open TrueFlatten <span aria-hidden="true">→</span></span>
-            </div>
-          </a>
+              <div class="tool-meta">
+                <span class="tool-index">01 · Documents</span>
+                <h3>TrueFlatten</h3>
+                <p>
+                  Redact a PDF, then flatten every page into an image so the
+                  hidden text is physically gone — not just covered.
+                </p>
+                <span class="tool-link">Open TrueFlatten <span aria-hidden="true">→</span></span>
+              </div>
+            </a>
 
-          <a class="tool-card" href="./app/trueblur/">
-            <div class="tool-visual blur-visual">
-              <div class="mock-mosaic">
-                <i></i><i></i><i></i><i></i><i></i><i class="mock-mosaic-solid"></i>
-                <i></i><i></i><i></i>
+            <a class="tool-card" href="./app/trueblur/">
+              <div class="tool-visual blur-visual">
+                <div class="mock-mosaic">
+                  <i></i><i></i><i></i><i></i><i></i><i class="mock-mosaic-solid"></i>
+                  <i></i><i></i>
+                </div>
               </div>
-            </div>
-            <div class="tool-meta">
-              <span class="tool-index">02 · Images</span>
-              <h3>TrueBlur</h3>
-              <p>
-                Pixelate, block, or paint over faces and details. Includes a
-                solid-black mode that overwrites pixels for real.
-              </p>
-              <span class="tool-link">Open TrueBlur <span aria-hidden="true">→</span></span>
-            </div>
-          </a>
+              <div class="tool-meta">
+                <span class="tool-index">02 · Images</span>
+                <h3>TrueBlur</h3>
+                <p>
+                  Pixelate, block, or paint over faces and details. Includes a
+                  solid-black mode that overwrites pixels for real.
+                </p>
+                <span class="tool-link">Open TrueBlur <span aria-hidden="true">→</span></span>
+              </div>
+            </a>
 
-          <a class="tool-card" href="./app/truecrop/">
-            <div class="tool-visual crop-visual">
-              <div class="mock-crop">
-                <span class="mock-crop-frame"></span>
+            <a class="tool-card" href="./app/truecrop/">
+              <div class="tool-visual crop-visual">
+                <div class="mock-crop">
+                  <span class="mock-crop-frame"></span>
+                </div>
               </div>
-            </div>
-            <div class="tool-meta">
-              <span class="tool-index">03 · Images</span>
-              <h3>TrueCrop</h3>
-              <p>
-                Cut an image down to exactly what you want to keep. Export
-                as PNG, JPEG, or WebP.
-              </p>
-              <span class="tool-link">Open TrueCrop <span aria-hidden="true">→</span></span>
-            </div>
-          </a>
+              <div class="tool-meta">
+                <span class="tool-index">03 · Images</span>
+                <h3>TrueCrop</h3>
+                <p>
+                  Cut an image down to exactly what you want to keep. Export
+                  as PNG, JPEG, or WebP.
+                </p>
+                <span class="tool-link">Open TrueCrop <span aria-hidden="true">→</span></span>
+              </div>
+            </a>
 
-          <a class="tool-card" href="./app/truemetadata/">
-            <div class="tool-visual meta-visual">
-              <div class="mock-meta">
-                <i></i><i></i><i class="mock-meta-gone"></i>
+            <a class="tool-card" href="./app/truemetadata/">
+              <div class="tool-visual meta-visual">
+                <div class="mock-meta">
+                  <i></i><i></i><i class="mock-meta-gone"></i>
+                </div>
               </div>
-            </div>
-            <div class="tool-meta">
-              <span class="tool-index">04 · Images</span>
-              <h3>TrueMetadata</h3>
-              <p>
-                See everything an image carries — camera, GPS, dates,
-                software — and export a clean copy with it stripped out.
-                Verified by re-reading the file.
-              </p>
-              <span class="tool-link">Open TrueMetadata <span aria-hidden="true">→</span></span>
-            </div>
-          </a>
+              <div class="tool-meta">
+                <span class="tool-index">04 · Images</span>
+                <h3>TrueMetadata</h3>
+                <p>
+                  See everything an image carries — camera, GPS, dates,
+                  software — and export a clean copy with it stripped out.
+                  Verified by re-reading the file.
+                </p>
+                <span class="tool-link">Open TrueMetadata <span aria-hidden="true">→</span></span>
+              </div>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -323,8 +325,8 @@
           </a>
         </div>
         <p class="install-hint">
-          In your browser: “Install app” in the address bar (Chrome, Edge)
-          or “Add to Home Screen” (Safari).
+          In your browser: "Install app" in the address bar (Chrome, Edge)
+          or "Add to Home Screen" (Safari).
         </p>
       </section>
     </main>
