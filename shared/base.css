@@ -332,8 +332,8 @@ button:disabled {
 @media (max-width: 900px) {
   .island:hover .island-menu,
   .island:focus-within .island-menu {
-    max-width: 0;
-    opacity: 0;
+    max-width: 140px;
+    opacity: 1;
   }
 
   .island-toggle {

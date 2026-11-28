@@ -178,12 +178,13 @@
 }
 
 .filename-row .filename-input {
-  width: 200px;
+  width: 180px;
+  min-width: 140px;
 }
 
 @media (max-width: 650px) {
   .app {
-    margin-top: 55px;
+    margin-top: 40px;
   }
 
   .toolbar,
@@ -195,6 +196,7 @@
   .toolbar-left,
   .toolbar-right {
     justify-content: space-between;
+    flex-wrap: wrap;
   }
 
   .bottom-toolbar .button {
@@ -203,6 +205,7 @@
 
   .tool-instructions {
     line-height: 1.5;
+    font-size: var(--text-sm);
   }
 
   .filename-row {
@@ -212,4 +215,47 @@
 
   .filename-row .filename-input {
     width: 100%;
+    min-width: 120px;
+  }
+}
+
+@media (max-width: 430px) {
+  .app {
+    margin-top: 30px;
+  }
+
+  .toolbar {
+    padding: 12px 10px;
+    gap: 8px;
+  }
+
+  .toolbar-left,
+  .toolbar-right {
+    gap: 6px;
+  }
+
+  .page-count {
+    min-width: 70px;
+    font-size: 10px;
+  }
+
+  .bottom-toolbar {
+    padding: 12px 10px;
+    gap: 6px;
+  }
+
+  .tool-instructions {
+    font-size: 10px;
+  }
+
+  .filename-row .filename-input {
+    min-width: 100%;
+    padding: 8px;
+  }
+
+  .bottom-toolbar .button {
+    min-height: 40px;
+    padding: 0 10px;
+    font-size: 11px;
+  }
 }

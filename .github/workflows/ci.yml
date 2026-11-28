@@ -31,12 +31,12 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox]
+        browser: [chromium, firefox, iphone-se, iphone-13, iphone-15-pro-max, pixel-2, ipad]
 
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      - name: Install browser
+      - name: Install browsers
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Run E2E tests
