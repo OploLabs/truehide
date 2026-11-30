@@ -387,13 +387,13 @@ pause/resume, and mobile behavior in `test/e2e/carousel.spec.mjs`).
 
 Automated tests do not establish complete security or accessibility certification.
 
-The project acknowledges that full screen-reader testing and WCAG 2.2 AA compliance have not been established.
+A code-level WCAG 2.2 AA review of all pages is documented in [ACCESSIBILITY_REVIEW.md](./ACCESSIBILITY_REVIEW.md); it found and fixed three genuine failures (dark-theme danger-button contrast, carousel pause on keyboard focus, docs code-block reflow). Full screen-reader testing and certified WCAG 2.2 AA compliance have not been established.
 
 The latest documented verification report identifies these limitations:
 
 - No full manual NVDA or VoiceOver walkthrough.
 - Pointer-driven controls have not been fully verified for keyboard-only operation.
-- WCAG 2.2 AA conformance has not been established.
+- WCAG 2.2 AA conformance has not been established: the code-level review in ACCESSIBILITY_REVIEW.md verified the applicable criteria, but it does not replace manual screen-reader and keyboard-only verification.
 - Firefox WebP downloads require a different automated verification approach because of Playwright download-event limitations.
 - PDF export metadata is not completely sanitized.
 - Undo history has memory-bounded limits.
@@ -495,7 +495,7 @@ Implemented and tested features include:
 - Reduced-motion considerations.
 - Automated axe-core checks.
 
-Automated accessibility checks are not equivalent to WCAG certification; full screen-reader testing and WCAG 2.2 AA compliance have not been established.
+Automated accessibility checks are not equivalent to WCAG certification. A code-level WCAG 2.2 AA review of all pages is documented in [ACCESSIBILITY_REVIEW.md](./ACCESSIBILITY_REVIEW.md) (three failures found and fixed: dark-theme danger-button contrast, carousel pause on keyboard focus, docs code-block reflow); full screen-reader testing and certified WCAG 2.2 AA compliance have not been established.
 
 ---
 

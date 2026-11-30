@@ -239,7 +239,10 @@ main {
   width: max-content;
 }
 
-.carousel:hover .carousel-track {
+/* Pause for pointer hover AND keyboard focus (WCAG 2.2.2): a keyboard user
+   tabbing through the cards should not be working with a moving target. */
+.carousel:hover .carousel-track,
+.carousel:focus-within .carousel-track {
   animation-play-state: paused;
 }
 
