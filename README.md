@@ -387,6 +387,8 @@ pause/resume, and mobile behavior in `test/e2e/carousel.spec.mjs`).
 
 Automated tests do not establish complete security or accessibility certification.
 
+The project acknowledges that full screen-reader testing and WCAG 2.2 AA compliance have not been established.
+
 The latest documented verification report identifies these limitations:
 
 - No full manual NVDA or VoiceOver walkthrough.
@@ -493,7 +495,7 @@ Implemented and tested features include:
 - Reduced-motion considerations.
 - Automated axe-core checks.
 
-Automated accessibility checks are not equivalent to WCAG certification.
+Automated accessibility checks are not equivalent to WCAG certification; full screen-reader testing and WCAG 2.2 AA compliance have not been established.
 
 ---
 

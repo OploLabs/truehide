@@ -94,7 +94,7 @@ Spec coverage:
 
 | Area | Limitation |
 |------|------------|
-| **WCAG 2.2 AA** | Automated axe-core pass (plus the practical checks in `a11y-practical.spec.mjs`) does not establish WCAG 2.2 AA conformance. Screen-reader walkthroughs, full keyboard-only use of pointer-driven controls, and non-contrast WCAG criteria beyond what axe checks are not manually verified. |
+| **WCAG 2.2 AA** | The project acknowledges that full screen-reader testing and WCAG 2.2 AA compliance have not been established. The automated axe-core pass (plus the practical checks in `a11y-practical.spec.mjs`) does not establish WCAG 2.2 AA conformance. Screen-reader walkthroughs, full keyboard-only use of pointer-driven controls, and non-contrast WCAG criteria beyond what axe checks are not manually verified. |
 | **PDF redaction** | Genuine redaction via rasterization (pages become bitmaps + black rectangles). Source PDF metadata (producer/creator) persists in exported PDF per jsPDF behavior. Full cryptographic sanitization not claimed — only visual redaction + text-extraction verification reported. |
 | **Undo/redo limit** | TrueFlatten: 50 snapshots (memory-intensive for large PDFs). TrueBlur: 20 entries. TrueCrop: 20 entries. |
 | **Verification report** | Confirms no extractable text after rasterization; does not perform full metadata/Clean strip. Source XMP/JSPDF metadata documented as known carryover. |
