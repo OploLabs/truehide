@@ -36,7 +36,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, iphone-se, iphone-13, iphone-15-pro-max, pixel-2, ipad]
+        project: [chromium, firefox, webkit, iphone-se, iphone-13, iphone-15-pro-max, pixel-2, ipad]
 
     steps:
       - uses: actions/checkout@v4
@@ -55,15 +55,15 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Install browsers
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Run E2E tests
-        run: npx playwright test --project=${{ matrix.browser }} --workers=2
+        run: npx playwright test --project=${{ matrix.project }} --workers=2
 
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ matrix.browser }}
+          name: playwright-report-${{ matrix.project }}
           path: playwright-report/
           retention-days: 7
