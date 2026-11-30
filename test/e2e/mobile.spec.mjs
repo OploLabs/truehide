@@ -1,8 +1,73 @@
 import { test, expect, devices } from "@playwright/test";
 import path from "node:path";
+import zlib from "node:zlib";
 
 const BLANK = path.resolve("test/fixtures/blank.png");
 const SECRET = path.resolve("test/fixtures/secret.pdf");
+const MULTI = path.resolve("test/fixtures/multi.pdf");
+
+// ---------------------------------------------------------------------------
+// In-memory fixture: a 64×64 PNG that carries tEXt metadata, so TrueMetadata
+// has removable fields. The committed PNG fixtures (blank.png, large.png,
+// …) are deliberately metadata-free, which makes TrueMetadata report
+// "No metadata found" and never render .meta-table.
+// ---------------------------------------------------------------------------
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function pngCrc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type, data) {
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length, 0);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(pngCrc32(Buffer.concat([Buffer.from(type, "ascii"), data])), 0);
+  return Buffer.concat([len, Buffer.from(type, "ascii"), data, crc]);
+}
+
+const TAGGED_PNG = (() => {
+  const w = 64;
+  const h = 64;
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // color type: RGBA
+  // All-zero pixels (fully transparent); the filter bytes are zero too.
+  const idat = zlib.deflateSync(Buffer.alloc(h * (1 + w * 4)), { level: 9 });
+  const title = Buffer.concat([
+    Buffer.from("Title\0", "binary"),
+    Buffer.from("E2E photo", "binary"),
+  ]);
+  const software = Buffer.concat([
+    Buffer.from("Software\0", "binary"),
+    Buffer.from("EvilEditor 9.9", "binary"),
+  ]);
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk("IHDR", ihdr),
+    pngChunk("tEXt", title),
+    pngChunk("tEXt", software),
+    pngChunk("IDAT", idat),
+    pngChunk("IEND", Buffer.alloc(0)),
+  ]);
+})();
+
+// Uploads the tagged PNG under the original "blank.png" name so download
+// filename assertions ("blank-clean.png") keep holding.
+const TAGGED_BLANK = { name: "blank.png", mimeType: "image/png", buffer: TAGGED_PNG };
 
 // Device viewport sizes matching the spec requirements:
 // Small phone: 320px, Standard phone: 375px, Large phone: 430px,
@@ -19,12 +84,25 @@ test.describe("TrueHide Mobile Compatibility — iPhone SE (320×568)", () => {
     expect(docWidth).toBeLessThanOrEqual(320 + 1);
   });
 
-  test("navigation island is visible", async ({ page }) => {
+  test("navigation island is initially hidden", async ({ page }) => {
     await page.goto("/");
     const toggle = page.locator(".island-toggle");
     await expect(toggle).toBeVisible();
-    const menu = page.locator(".island-menu");
-    await expect(menu).toHaveCSS("display", "none");
+    // At mobile widths the closed menu keeps its full width (max-width:none)
+    // and is hidden via opacity:0 + visibility:hidden (see base.css,
+    // @media (max-width: 900px)). Read the properties into a plain object —
+    // serializing the whole CSSStyleDeclaration is engine-dependent.
+    const comp = await page.evaluate(() => {
+      const style = window.getComputedStyle(document.querySelector(".island-menu"));
+      return {
+        maxWidth: style.maxWidth,
+        opacity: style.opacity,
+        visibility: style.visibility,
+      };
+    });
+    expect(comp.maxWidth).toBe("none");
+    expect(comp.opacity).toBe("0");
+    expect(comp.visibility).toBe("hidden");
   });
 
   test("TrueFlatten: import PDF and redaction works", async ({ page }) => {
@@ -33,6 +111,11 @@ test.describe("TrueHide Mobile Compatibility — iPhone SE (320×568)", () => {
     await expect(page.locator("#pdfCanvas")).toBeVisible();
     await expect(page.locator("#flattenButton")).toBeEnabled();
 
+    // At 320x568 the canvas starts ~159px below the fold, so the 50% drag
+    // point (y ≈ 592) is off-viewport; Firefox does not deliver those
+    // pointer events to the canvas. Scroll it into view first so the whole
+    // drag happens inside the visible area.
+    await page.locator("#pdfCanvas").scrollIntoViewIfNeeded();
     const box = await page.locator("#pdfCanvas").boundingBox();
     const sx = box.x + box.width * 0.1;
     const sy = box.y + box.height * 0.1;
@@ -40,7 +123,7 @@ test.describe("TrueHide Mobile Compatibility — iPhone SE (320×568)", () => {
     const ey = box.y + box.height * 0.5;
     await page.mouse.move(sx, sy);
     await page.mouse.down();
-    await page.mouse.move(ex, ey);
+    await page.mouse.move(ex, ey, { steps: 4 });
     await page.mouse.up();
 
     await expect(page.locator("#redactionLayer .redaction")).toHaveCount(1);
@@ -58,6 +141,9 @@ test.describe("TrueHide Mobile Compatibility — iPhone SE (320×568)", () => {
     await page.setInputFiles("input[type=\"file\"]", BLANK);
     await expect(page.locator("#imageCanvas")).toBeVisible();
 
+    // At 320px the canvas can sit below the fold; mouse events are
+    // viewport-coordinated, so scroll it into view before dragging.
+    await page.locator("#selectionCanvas").scrollIntoViewIfNeeded();
     const box = await page.locator("#selectionCanvas").boundingBox();
     const sx = box.x + box.width * 0.2;
     const sy = box.y + box.height * 0.2;
@@ -80,13 +166,10 @@ test.describe("TrueHide Mobile Compatibility — iPhone SE (320×568)", () => {
 
     // Export
     await page.click("#applyButton");
-    const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      async () => {
-        await page.click("#downloadButton");
-        await page.click("#dlConfirm");
-      },
-    ]);
+    const downloadPromise = page.waitForEvent("download");
+    await page.click("#downloadButton");
+    await page.click("#dlConfirm");
+    const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe("blank.png");
   });
 
@@ -95,6 +178,8 @@ test.describe("TrueHide Mobile Compatibility — iPhone SE (320×568)", () => {
     await page.setInputFiles("input[type=\"file\"]", BLANK);
     await expect(page.locator("#imageCanvas")).toBeVisible();
 
+    // Same below-the-fold concern as the TrueBlur test above.
+    await page.locator("#selectionCanvas").scrollIntoViewIfNeeded();
     const box = await page.locator("#selectionCanvas").boundingBox();
     await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.1);
     await page.mouse.down();
@@ -105,36 +190,37 @@ test.describe("TrueHide Mobile Compatibility — iPhone SE (320×568)", () => {
     expect(await page.locator("#dimensions").textContent()).toMatch(/px/);
 
     // Crop and download
-    const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      async () => {
-        await page.click("#cropButton");
-        await page.click("#dlConfirm");
-      },
-    ]);
+    const downloadPromise = page.waitForEvent("download");
+    await page.click("#cropButton");
+    await page.click("#dlConfirm");
+    const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe("blank-cropped.png");
   });
 
   test("TrueMetadata: import image and remove metadata", async ({ page }) => {
     await page.goto("/app/truemetadata/");
-    await page.setInputFiles("input[type=\"file\"]", BLANK);
+    // The committed blank.png has no metadata; upload a tEXt-tagged PNG so
+    // there is something to view and strip.
+    await page.setInputFiles("input[type=\"file\"]", TAGGED_BLANK);
     await expect(page.locator("#metaArea")).toBeVisible();
-    await expect(page.locator(".meta-table")).toBeVisible();
+    // One "before" table per metadata category (general + software).
+    await expect(page.locator(".meta-table")).toHaveCount(2);
 
     // Select all categories
     await page.check("#catAll");
 
     // Remove metadata
     await page.click("#removeButton");
-    await expect(page.locator(".status-chip")).toHaveClass("is-clean");
+    // The chip carries a base "status-chip" class plus a state class; assert
+    // the state with a word-boundary regex rather than an exact class list.
+    await expect(page.locator(".status-chip")).toHaveClass(/\bis-clean\b/);
 
-    // Download cleaned image
+    // Download cleaned image (named "<base>-clean.<ext>")
+    const downloadPromise = page.waitForEvent("download");
     await page.click("#downloadButton");
-    const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      async () => await page.click("#dlConfirm"),
-    ]);
-    expect(download.suggestedFilename()).toContain("blank-cleaned");
+    await page.click("#dlConfirm");
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("blank-clean.png");
   });
 
   test("dialogs fit viewport without horizontal overflow", async ({ page }) => {
@@ -204,15 +290,21 @@ test.describe("TrueHide Mobile Compatibility — iPhone 13/14 (390×844)", () =>
 
   test("TrueFlatten: page navigation works", async ({ page }) => {
     await page.goto("/app/trueflatten/");
-    await page.setInputFiles("input[type=\"file\"]", SECRET);
+    // multi.pdf has 3 pages; secret.pdf has only 1, which leaves both nav
+    // buttons permanently disabled.
+    await page.setInputFiles("input[type=\"file\"]", MULTI);
     await expect(page.locator("#pdfCanvas")).toBeVisible();
-    await page.click("#previousPage");
+    // On page 1 the previous button is disabled, so navigate forward first.
     await page.click("#nextPage");
+    await page.click("#previousPage");
   });
 
   test("TrueBlur: full flow with undo/redo", async ({ page }) => {
     await page.goto("/app/trueblur/");
     await page.setInputFiles("input[type=\"file\"]", BLANK);
+    // The stage is hidden until the image decodes; a hidden canvas has no
+    // bounding box, so wait for the image before measuring.
+    await expect(page.locator("#imageCanvas")).toBeVisible();
 
     const box = await page.locator("#selectionCanvas").boundingBox();
     const sx = box.x + box.width * 0.2;
@@ -234,19 +326,19 @@ test.describe("TrueHide Mobile Compatibility — iPhone 13/14 (390×844)", () =>
     await expect(page.locator("#undoButton")).toBeEnabled();
 
     await page.click("#applyButton");
-    const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      async () => {
-        await page.click("#downloadButton");
-        await page.click("#dlConfirm");
-      },
-    ]);
+    const downloadPromise = page.waitForEvent("download");
+    await page.click("#downloadButton");
+    await page.click("#dlConfirm");
+    const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe("blank.png");
   });
 
   test("TrueCrop: crop and export", async ({ page }) => {
     await page.goto("/app/truecrop/");
     await page.setInputFiles("input[type=\"file\"]", BLANK);
+    // The stage is hidden until the image decodes; a hidden canvas has no
+    // bounding box, so wait for the image before measuring.
+    await expect(page.locator("#imageCanvas")).toBeVisible();
 
     const box = await page.locator("#selectionCanvas").boundingBox();
     await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.1);
@@ -257,25 +349,27 @@ test.describe("TrueHide Mobile Compatibility — iPhone 13/14 (390×844)", () =>
     await expect(page.locator("#cropButton")).toBeEnabled();
     expect(await page.locator("#dimensions").textContent()).toMatch(/px/);
 
-    const [download] = await Promise.all([
-      page.waitForEvent("download"),
-      async () => {
-        await page.click("#cropButton");
-        await page.click("#dlConfirm");
-      },
-    ]);
+    const downloadPromise = page.waitForEvent("download");
+    await page.click("#cropButton");
+    await page.click("#dlConfirm");
+    const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe("blank-cropped.png");
   });
 
   test("TrueMetadata: category grid adapts to narrow viewport", async ({ page }) => {
     await page.goto("/app/truemetadata/");
-    await page.setInputFiles("input[type=\"file\"]", BLANK);
+    // A metadata-free image renders no category grid at all.
+    await page.setInputFiles("input[type=\"file\"]", TAGGED_BLANK);
     await expect(page.locator(".cat-grid")).toBeVisible();
 
+    // At 390px (≤430px query) the grid is single-column. Browsers report the
+    // resolved track list (concrete px), so assert on the track *count*
+    // rather than the literal "1fr" source value.
     const computed = await page.evaluate(
-      () => window.getComputedStyle($(".cat-grid")[0]).getPropertyValue("grid-template-columns"),
+      () => window.getComputedStyle(document.querySelector(".cat-grid")).getPropertyValue("grid-template-columns"),
     );
-    expect(computed).toMatch(/1fr|2fr/);
+    const tracks = computed.trim().split(/\s+/);
+    expect(tracks.length, `expected 1 grid track at 390px, got "${computed}"`).toBe(1);
   });
 
   test("dialogs fit viewport without horizontal overflow", async ({ page }) => {
@@ -341,6 +435,9 @@ test.describe("TrueHide Mobile Compatibility — iPhone 15 Pro Max (430×932)", 
   test("TrueBlur: paint mode on larger phone", async ({ page }) => {
     await page.goto("/app/trueblur/");
     await page.setInputFiles("input[type=\"file\"]", BLANK);
+    // The stage is hidden until the image decodes; a hidden canvas has no
+    // bounding box, so wait for the image before measuring.
+    await expect(page.locator("#imageCanvas")).toBeVisible();
 
     await page.selectOption("#effect", "paint");
     await expect(page.locator("#brushSetting")).not.toHaveClass("hidden");
@@ -351,14 +448,20 @@ test.describe("TrueHide Mobile Compatibility — iPhone 15 Pro Max (430×932)", 
     await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.5, { steps: 4 });
     await page.mouse.up();
 
+    // Paint mode commits the effect live when the stroke ends; the Apply
+    // button is disabled by design there (it is a brush, not a selection
+    // effect), so assert on the committed stroke instead.
+    await expect(page.locator("#status")).toHaveText("Paint effect applied");
     await page.selectOption("#paintEffect", "solid");
-    await page.click("#applyButton");
     await expect(page.locator("#undoButton")).toBeEnabled();
   });
 
   test("TrueCrop: larger selection on bigger viewport", async ({ page }) => {
     await page.goto("/app/truecrop/");
     await page.setInputFiles("input[type=\"file\"]", BLANK);
+    // The stage is hidden until the image decodes; a hidden canvas has no
+    // bounding box, so wait for the image before measuring.
+    await expect(page.locator("#imageCanvas")).toBeVisible();
 
     const box = await page.locator("#selectionCanvas").boundingBox();
     await page.mouse.move(box.x + box.width * 0.15, box.y + box.height * 0.15);
@@ -391,6 +494,9 @@ test.describe("TrueHide Mobile Compatibility — Pixel Android (360×640)", () =
   test("TrueBlur: selection and apply", async ({ page }) => {
     await page.goto("/app/trueblur/");
     await page.setInputFiles("input[type=\"file\"]", BLANK);
+    // The stage is hidden until the image decodes; a hidden canvas has no
+    // bounding box, so wait for the image before measuring.
+    await expect(page.locator("#imageCanvas")).toBeVisible();
 
     const box = await page.locator("#selectionCanvas").boundingBox();
     const sx = box.x + box.width * 0.25;
@@ -410,6 +516,9 @@ test.describe("TrueHide Mobile Compatibility — Pixel Android (360×640)", () =
   test("TrueCrop: selection and export", async ({ page }) => {
     await page.goto("/app/truecrop/");
     await page.setInputFiles("input[type=\"file\"]", BLANK);
+    // The stage is hidden until the image decodes; a hidden canvas has no
+    // bounding box, so wait for the image before measuring.
+    await expect(page.locator("#imageCanvas")).toBeVisible();
 
     const box = await page.locator("#selectionCanvas").boundingBox();
     await page.mouse.move(box.x + box.width * 0.1, box.y + box.height * 0.1);
@@ -434,7 +543,9 @@ test.describe("TrueHide Mobile Compatibility — iPad (768×1024)", () => {
 
   test("TrueFlatten: PDF page navigation", async ({ page }) => {
     await page.goto("/app/trueflatten/");
-    await page.setInputFiles("input[type=\"file\"]", SECRET);
+    // multi.pdf (3 pages) — with the single-page secret.pdf #nextPage is
+    // disabled and the click would time out.
+    await page.setInputFiles("input[type=\"file\"]", MULTI);
     await expect(page.locator("#pdfCanvas")).toBeVisible();
     await page.click("#nextPage");
   });
@@ -442,6 +553,9 @@ test.describe("TrueHide Mobile Compatibility — iPad (768×1024)", () => {
   test("TrueBlur: image loaded and selection works", async ({ page }) => {
     await page.goto("/app/trueblur/");
     await page.setInputFiles("input[type=\"file\"]", BLANK);
+    // The stage is hidden until the image decodes; a hidden canvas has no
+    // bounding box, so wait for the image before measuring.
+    await expect(page.locator("#imageCanvas")).toBeVisible();
 
     const box = await page.locator("#selectionCanvas").boundingBox();
     await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
@@ -455,6 +569,9 @@ test.describe("TrueHide Mobile Compatibility — iPad (768×1024)", () => {
   test("TrueCrop: selection and export on tablet", async ({ page }) => {
     await page.goto("/app/truecrop/");
     await page.setInputFiles("input[type=\"file\"]", BLANK);
+    // The stage is hidden until the image decodes; a hidden canvas has no
+    // bounding box, so wait for the image before measuring.
+    await expect(page.locator("#imageCanvas")).toBeVisible();
 
     const box = await page.locator("#selectionCanvas").boundingBox();
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2);
@@ -468,8 +585,11 @@ test.describe("TrueHide Mobile Compatibility — iPad (768×1024)", () => {
 
   test("TrueMetadata: full metadata view on tablet", async ({ page }) => {
     await page.goto("/app/truemetadata/");
-    await page.setInputFiles("input[type=\"file\"]", BLANK);
+    // blank.png is metadata-free; use a tEXt-tagged PNG so the metadata
+    // tables actually render.
+    await page.setInputFiles("input[type=\"file\"]", TAGGED_BLANK);
     await expect(page.locator("#metaArea")).toBeVisible();
-    await expect(page.locator(".meta-table")).toBeVisible();
+    // One "before" table per metadata category (general + software).
+    await expect(page.locator(".meta-table")).toHaveCount(2);
   });
 });
