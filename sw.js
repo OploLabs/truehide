@@ -1,4 +1,4 @@
-const CACHE = "truehide-v13";
+const CACHE = "truehide-v14";
 
 const BASE = new URL("./", self.location.href);
 

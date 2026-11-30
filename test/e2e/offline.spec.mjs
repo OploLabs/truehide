@@ -5,7 +5,7 @@ const BLANK = path.resolve("test/fixtures/blank.png");
 const SECRET = path.resolve("test/fixtures/secret.pdf");
 
 // Must match the CACHE constant in sw.js.
-const CACHE_NAME = "truehide-v13";
+const CACHE_NAME = "truehide-v14";
 // The SHELL list in sw.js has 31 entries (27 + 3 for TrueMetadata + download dialog).
 const MIN_SHELL_ENTRIES = 31;
 
