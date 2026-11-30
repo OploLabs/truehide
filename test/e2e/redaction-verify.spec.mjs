@@ -45,12 +45,16 @@ test.describe("TrueFlatten — PDF redaction verification", () => {
     //    fires where the mouse was last moved).
     // Keep the entire drag path inside the viewport: Firefox mangles pointer
     // coordinates outside the visible area (events clamp to garbage values),
-    // which silently drops the pointerup and creates no redaction. Pinning
-    // the canvas top to the viewport top makes the drag fully on-screen.
+    // which silently drops the pointerup and creates no redaction. Pin the
+    // canvas top just below the sticky island header — on narrow viewports
+    // the island overlaps the canvas top, and a drag that starts under it
+    // lands on the nav instead of the canvas.
     await page.evaluate(() => {
       const c = document.getElementById("pdfCanvas");
       const top = c.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo(0, Math.max(0, top - 20));
+      const island = document.querySelector(".island");
+      const clear = island ? island.getBoundingClientRect().bottom + 10 : 30;
+      window.scrollTo(0, Math.max(0, top - clear));
     });
     const box = await page.locator("#pdfCanvas").boundingBox();
     const sx = box.x + box.width * RECT.x1;

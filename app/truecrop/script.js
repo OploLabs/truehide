@@ -134,7 +134,10 @@ function setStatus(message) {
 function loadImage(file) {
   if (!file) return;
 
-  if (!file.type.startsWith("image/")) {
+  // Some engines (notably WebKit) leave File.type empty for formats their
+  // MIME database doesn't know (e.g. WebP). An empty type means "unknown",
+  // not "not an image" — let the decode below make the call.
+  if (file.type && !file.type.startsWith("image/")) {
     toast("Please select a valid image.", "error");
     return;
   }
@@ -873,7 +876,9 @@ document.addEventListener("keydown", (event) => {
    ======================================== */
 
 window.TrueHide.attachFileDrop({
-  accept: (file) => file.type.startsWith("image/"),
+  // Unknown (empty) MIME types pass through so the load path can decide;
+  // known non-image types are still rejected.
+  accept: (file) => !file.type || file.type.startsWith("image/"),
   onFile: (file) => loadImage(file),
   rejectMessage: "No supported image found.",
 });

@@ -91,6 +91,19 @@ test.describe("TrueHide — privacy & network monitoring", () => {
     await page.setInputFiles('input[type="file"]', path.resolve('test/fixtures/blank.png'));
     await expect(page.locator('#imageCanvas')).toBeVisible();
 
+    // On narrow viewports the selection canvas sits below the fold and the
+    // sticky island header can overlap it; WebKit does not hit-test
+    // synthesized pointer events at or below the viewport bottom edge, so
+    // bring the canvas into view just below the header before dragging.
+    await page.evaluate(() => {
+      const el = document.getElementById('selectionCanvas');
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      const island = document.querySelector('.island');
+      const clear = island ? island.getBoundingClientRect().bottom + 10 : 30;
+      const target = Math.max(0, top - clear);
+      if (target > window.scrollY) window.scrollTo(0, target);
+    });
     const box = await page.locator('#selectionCanvas').boundingBox();
     const sx = box.x + box.width * 0.1;
     const sy = box.y + box.height * 0.1;
@@ -121,11 +134,15 @@ test.describe("TrueHide — privacy & network monitoring", () => {
 
     // Draw a redaction so the export actually rasterizes the page.
     // Keep the drag path inside the viewport (Firefox mangles off-screen
-    // pointer coordinates and silently drops the redaction).
+    // pointer coordinates and silently drops the redaction). Pin the canvas
+    // top just below the sticky island header: on narrow viewports the
+    // island overlaps the canvas top and swallows drag starts.
     await page.evaluate(() => {
       const c = document.getElementById("pdfCanvas");
       const top = c.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo(0, Math.max(0, top - 20));
+      const island = document.querySelector(".island");
+      const clear = island ? island.getBoundingClientRect().bottom + 10 : 30;
+      window.scrollTo(0, Math.max(0, top - clear));
     });
     const pdfBox = await page.locator("#pdfCanvas").boundingBox();
     const px1 = pdfBox.x + pdfBox.width * 0.2;

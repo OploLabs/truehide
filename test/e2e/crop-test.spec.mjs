@@ -15,6 +15,24 @@ async function openBlankImage(page) {
 }
 
 /**
+ * Bring #selectionCanvas into view just below the sticky island header.
+ * WebKit does not hit-test synthesized pointer events at or below the
+ * bottom edge of the viewport, so a below-the-fold canvas never receives
+ * the drag. No-op when the canvas is already visible (wide viewports).
+ */
+async function revealSelectionCanvas(page) {
+  await page.evaluate(() => {
+    const el = document.getElementById("selectionCanvas");
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const island = document.querySelector(".island");
+    const clear = island ? island.getBoundingClientRect().bottom + 10 : 30;
+    const target = Math.max(0, top - clear);
+    if (target > window.scrollY) window.scrollTo(0, target);
+  });
+}
+
+/**
  * Drag a selection across the display canvas.
  *
  * Root cause of the earlier failures: Playwright dispatches `pointerdown` at
@@ -23,6 +41,7 @@ async function openBlankImage(page) {
  * selection canvas never saw the gesture. Always move first.
  */
 async function drawSelection(page) {
+  await revealSelectionCanvas(page);
   const box = await page.locator("#selectionCanvas").boundingBox();
   const sx = box.x + box.width * 0.1;
   const sy = box.y + box.height * 0.1;

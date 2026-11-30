@@ -55,6 +55,13 @@ test.describe("TrueHide — axe-core accessibility (automated pass; not a WCAG c
     await expect(page.locator("#flattenButton")).toBeEnabled();
     await page.click("#flattenButton");
     await expect(page.locator(".truehide-modal-overlay")).toBeVisible();
+    // The panel fades in over 180ms (modal-in). Wait for the entrance
+    // animation to settle so axe samples final colors; mid-animation the
+    // panel is partially transparent and axe reports false contrast gaps.
+    await page.waitForFunction(() => {
+      const el = document.querySelector(".truehide-modal");
+      return el ? getComputedStyle(el).opacity === "1" : true;
+    });
     const { violations } = await runAxe(page);
     const bad = blocking(violations);
     if (bad.length) test.info().annotations.push({ description: JSON.stringify(summarize(bad)), type: "a11y-blocking" });
@@ -85,6 +92,13 @@ test.describe("TrueHide — axe-core accessibility (automated pass; not a WCAG c
     await page.goto("/app/truecrop/");
     await page.evaluate(() => window.TrueHide.showShortcutHelp());
     await expect(page.locator(".truehide-modal-overlay")).toBeVisible();
+    // The panel fades in over 180ms (modal-in). Wait for the entrance
+    // animation to settle so axe samples final colors; mid-animation the
+    // panel is partially transparent and axe reports false contrast gaps.
+    await page.waitForFunction(() => {
+      const el = document.querySelector(".truehide-modal");
+      return el ? getComputedStyle(el).opacity === "1" : true;
+    });
     const { violations } = await runAxe(page);
     const bad = blocking(violations);
     if (bad.length) test.info().annotations.push({ description: JSON.stringify(summarize(bad)), type: "a11y-blocking" });

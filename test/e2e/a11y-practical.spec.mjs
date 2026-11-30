@@ -23,6 +23,24 @@ async function tabUntil(page, targetId, budget = 60) {
   return null;
 }
 
+/**
+ * Bring #selectionCanvas into view just below the sticky island header.
+ * WebKit does not hit-test synthesized pointer events at or below the
+ * bottom edge of the viewport, so a below-the-fold canvas never receives
+ * the drag. No-op when the canvas is already visible (wide viewports).
+ */
+async function revealSelectionCanvas(page) {
+  await page.evaluate(() => {
+    const el = document.getElementById("selectionCanvas");
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const island = document.querySelector(".island");
+    const clear = island ? island.getBoundingClientRect().bottom + 10 : 30;
+    const target = Math.max(0, top - clear);
+    if (target > window.scrollY) window.scrollTo(0, target);
+  });
+}
+
 test.describe("Accessibility — keyboard-only reachability", () => {
   test.setTimeout(120_000);
 
@@ -68,6 +86,7 @@ test.describe("Accessibility — keyboard-only reachability", () => {
 
     // cropButton is disabled (and therefore out of the tab order) until a
     // selection exists, so create one first.
+    await revealSelectionCanvas(page);
     const box = await page.locator("#selectionCanvas").boundingBox();
     const sx = box.x + box.width * 0.2;
     const sy = box.y + box.height * 0.2;
@@ -92,6 +111,7 @@ test.describe("Accessibility — keyboard-only reachability", () => {
     await expect(page.locator("#imageCanvas")).toBeVisible();
 
     // applyButton is disabled (out of the tab order) until a selection exists.
+    await revealSelectionCanvas(page);
     const box = await page.locator("#selectionCanvas").boundingBox();
     const sx = box.x + box.width * 0.2;
     const sy = box.y + box.height * 0.2;

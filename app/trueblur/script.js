@@ -80,7 +80,10 @@ function clearPaintMask() {
 // ========================================
 
 function loadImage(file) {
-  if (!file || !file.type.startsWith("image/")) {
+  // WebKit leaves File.type empty for formats its MIME database doesn't
+  // know (e.g. WebP); only reject files whose type is known and is not an
+  // image. The decode below reports genuinely undecodable files.
+  if (!file || (file.type && !file.type.startsWith("image/"))) {
     toast("Please select a valid image.", { kind: "error" });
     return;
   }
@@ -1448,7 +1451,9 @@ document.addEventListener("keydown", (event) => {
 // ========================================
 
 window.TrueHide.attachFileDrop({
-  accept: (file) => file.type.startsWith("image/"),
+  // Unknown (empty) MIME types pass through so the load path can decide;
+  // known non-image types are still rejected.
+  accept: (file) => !file.type || file.type.startsWith("image/"),
   onFile: (file) => loadImage(file),
 });
 

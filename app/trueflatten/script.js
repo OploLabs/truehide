@@ -155,7 +155,12 @@ async function loadPDF(file) {
 
     $("exportFilename").value = `${originalPdfName}-redacted.pdf`;
 
-    setEnabled(true);
+    // The toolbar stays disabled until renderPage() sizes and paints the
+    // canvas and re-enables it (see below). Enabling the buttons while the
+    // canvas is still unsized would let a click on the flatten button
+    // straddle the canvas-growth reflow: the mouse-down lands on the button
+    // and the mouse-up on the filename input, so the browser dispatches the
+    // click to the row instead of the button and the action is lost.
     await renderPage();
   } catch (error) {
     console.error(error);
@@ -186,7 +191,11 @@ async function renderPage() {
     const page = await pdfDocument.getPage(currentPage);
     const originalViewport = page.getViewport({ scale: 1 });
 
-    const availableWidth = Math.max(280, $("documentArea").clientWidth - 50);
+    // Fit the page to the available width. A floor wider than the container
+    // would clamp #pdfCanvas (max-width: 100%) while #redactionLayer keeps
+    // its nominal width, so the layer overflows the canvas and the two
+    // drift out of alignment on narrow viewports.
+    const availableWidth = Math.max(100, $("documentArea").clientWidth - 50);
 
     const scale = Math.min(1.8, availableWidth / originalViewport.width);
     const viewport = page.getViewport({ scale });

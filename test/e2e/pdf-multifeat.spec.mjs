@@ -35,17 +35,64 @@ const ALL_MARKERS = [...Object.values(PAGE_TEXTS), ...STRUCTURAL_MARKERS];
  */
 const RECT = { x1: 0.08, y1: 0.05, x2: 0.95, y2: 0.35 };
 
-/** Scroll the PDF canvas near the top of the viewport (drag coordinate fix). */
+/**
+ * Scroll the PDF canvas so its top sits BELOW the sticky island header
+ * (with a 10px gap). On narrow viewports the island overlaps the canvas
+ * top; a drag that starts under it lands on the nav, not the canvas.
+ */
 async function scrollCanvasToTop(page) {
   await page.evaluate(() => {
     const c = document.getElementById("pdfCanvas");
     const top = c.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo(0, Math.max(0, top - 20));
+    const island = document.querySelector(".island");
+    const clear = island ? island.getBoundingClientRect().bottom + 10 : 30;
+    window.scrollTo(0, Math.max(0, top - clear));
   });
 }
 
-/** Drag one redaction rectangle over the currently rendered page. */
-async function dragRedaction(page, rect = RECT) {
+/**
+ * Drag one redaction rectangle over the currently rendered page.
+ *
+ * Under heavy load WebKit can drop synthesized move events, so a gesture
+ * may commit a degenerate/misplaced redaction (or nothing at all). Verify
+ * the committed rectangle covers the expected area; if not, undo the bad
+ * commit and re-drive the gesture.
+ */
+async function dragRedaction(page, rect = RECT, maxTries = 3) {
+  for (let attempt = 1; attempt <= maxTries; attempt++) {
+    const before = await page.locator("#redactionLayer .redaction").count();
+    await performRedactionDrag(page, rect);
+    const after = await page.locator("#redactionLayer .redaction").count();
+    if (after === before) continue; // gesture committed nothing — re-drive it
+
+    const covers = await page.evaluate(({ x1, y1, x2, y2 }) => {
+      const els = document.querySelectorAll("#redactionLayer .redaction");
+      const r = document.getElementById("redactionLayer").getBoundingClientRect();
+      const b = els[els.length - 1].getBoundingClientRect();
+      const left = (b.left - r.left) / r.width;
+      const top = (b.top - r.top) / r.height;
+      const right = left + b.width / r.width;
+      const bottom = top + b.height / r.height;
+      return (
+        left <= x1 + 0.02 &&
+        top <= y1 + 0.02 &&
+        right >= x2 - 0.02 &&
+        bottom >= y2 - 0.02
+      );
+    }, rect);
+    if (covers) return;
+
+    // A degenerate commit was recorded to the undo history — roll it back
+    // so the next attempt starts from a clean state.
+    await page.keyboard.press("Control+z");
+    if (attempt === maxTries) {
+      throw new Error(`redaction drag never covered the expected area (${maxTries} attempts)`);
+    }
+  }
+}
+
+/** The raw gesture itself. */
+async function performRedactionDrag(page, rect) {
   await scrollCanvasToTop(page);
   const box = await page.locator("#pdfCanvas").boundingBox();
   const sx = box.x + box.width * rect.x1;

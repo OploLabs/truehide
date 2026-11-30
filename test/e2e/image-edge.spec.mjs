@@ -5,9 +5,27 @@ import path from "node:path";
 const FIX = (name) => path.resolve("test/fixtures", name);
 const OUT_DIR = path.resolve("test/tmp");
 
+/**
+ * Bring #selectionCanvas into view just below the sticky island header.
+ * WebKit does not hit-test synthesized pointer events at or below the
+ * bottom edge of the viewport, so a below-the-fold canvas never receives
+ * the drag. No-op when the canvas is already visible (wide viewports).
+ */
+async function revealSelectionCanvas(page) {
+  await page.evaluate(() => {
+    const el = document.getElementById("selectionCanvas");
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const island = document.querySelector(".island");
+    const clear = island ? island.getBoundingClientRect().bottom + 10 : 30;
+    const target = Math.max(0, top - clear);
+    if (target > window.scrollY) window.scrollTo(0, target);
+  });
+}
+
 /** Drag a selection across an image tool's display canvas. */
 async function dragSelection(page, x1, y1, x2, y2) {
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await revealSelectionCanvas(page);
   const box = await page.locator("#selectionCanvas").boundingBox();
   const sx = box.x + box.width * x1;
   const sy = box.y + box.height * y1;
