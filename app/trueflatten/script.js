@@ -155,12 +155,13 @@ async function loadPDF(file) {
 
     $("exportFilename").value = `${originalPdfName}-redacted.pdf`;
 
-    // The toolbar stays disabled until renderPage() sizes and paints the
-    // canvas and re-enables it (see below). Enabling the buttons while the
-    // canvas is still unsized would let a click on the flatten button
-    // straddle the canvas-growth reflow: the mouse-down lands on the button
-    // and the mouse-up on the filename input, so the browser dispatches the
-    // click to the row instead of the button and the action is lost.
+    // The toolbar stays disabled until renderPage() has sized the canvas
+    // and redaction layer (settling the layout) and re-enabled it. Enabling
+    // the buttons while the canvas is still unsized would let a click on the
+    // flatten button straddle the canvas-growth reflow: the mouse-down lands
+    // on the button and the mouse-up on the filename input, so the browser
+    // dispatches the click to the row instead of the button and the action
+    // is lost.
     await renderPage();
   } catch (error) {
     console.error(error);
@@ -207,6 +208,17 @@ async function renderPage() {
 
     pdfCanvas.style.width = `${viewport.width}px`;
     pdfCanvas.style.height = `${viewport.height}px`;
+    redactionLayer.style.width = `${viewport.width}px`;
+    redactionLayer.style.height = `${viewport.height}px`;
+
+    // The canvas and redaction layer are now sized, so the layout is settled
+    // and the toolbar can be enabled: an in-flight click can no longer
+    // straddle a reflow, and the export does not depend on the on-screen
+    // raster (flattenPDF re-renders every page itself). Gating the
+    // enablement on the raster below would make interactivity wait on paint
+    // speed and would leave the toolbar disabled even when a raster failure
+    // leaves a valid loaded document.
+    setEnabled(true);
 
     currentRenderTask = page.render({
       canvasContext: ctx,
@@ -223,13 +235,9 @@ async function renderPage() {
     // If a newer load/render superseded this one, drop the stale frame.
     if (generation !== renderGeneration) return;
 
-    redactionLayer.style.width = `${viewport.width}px`;
-    redactionLayer.style.height = `${viewport.height}px`;
-
     renderRedactions();
 
     pageCount.textContent = `Page ${currentPage} / ${pdfDocument.numPages}`;
-    setEnabled(true);
   } catch (error) {
     // An aborted render or a superseded generation means the document was
     // replaced or closed — nothing to report.
@@ -242,7 +250,12 @@ async function renderPage() {
   } finally {
     rendering = false;
 
-    if (renderPending && generation === renderGeneration) {
+    // A pending render always belongs to the current document, even if this
+    // render was superseded: if a newer load's renderPage() returned early
+    // because this one still held `rendering`, only this finally can
+    // re-trigger it. A generation check here would drop that pending render
+    // and leave the new document unrendered (and the toolbar disabled).
+    if (renderPending) {
       renderPending = false;
       renderPage();
     }
