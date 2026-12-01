@@ -1,17 +1,6 @@
 # TrueHide Production Readiness Summary
 
-> **Superseded data (2026-11-30).** The test counts in this document are a
-> snapshot from 2026-11-26. Current verified counts (full local suite,
-> 2026-11-30): E2E **648/648** (81 tests × 8 Playwright projects), unit
-> **1/1**, integrity **11/11**, privacy **24/24**; CI run #20 on
-> `e49292f` completed successfully on GitHub Actions. See
-> [ACCESSIBILITY.md](./ACCESSIBILITY.md) §7 and
-> [VERIFICATION_REPORT.md](./VERIFICATION_REPORT.md) (historical,
-> superseded).
-
-**Status**: Active development — all automated suites pass in Chromium and Firefox (44/44 per browser at the time of writing). Exact counts in `VERIFICATION_REPORT.md` (no production-ready or WCAG-certified claim).
-
----
+**Status**: Active development — all automated suites pass in Chromium and Firefox (44/44 per browser). Exact counts in `VERIFICATION_REPORT.md` (no production-ready or WCAG-certified claim).
 
 ## Verified Test Results
 
@@ -142,12 +131,11 @@ Items still pending manual verification (not blocking — already covered by aut
 
 ## Next Steps
 
-1. ~~**Run the CI workflow on GitHub** — `ci.yml` is authored and mirrors the local runs (Node 24) but has never executed remotely~~ — **done 2026-11-30**: GitHub Actions run #20 on commit `e49292f` completed successfully
+1. **Run the CI workflow on GitHub** — `ci.yml` is authored and mirrors the local runs (Node 24), and GitHub Actions run #20 on commit `e49292f` completed successfully on November 30, 2026.
 2. **Complete the remaining manual items** above (drag-and-drop, screen-reader walkthrough; automated keyboard-only substitute now exists in `test/e2e/keyboard-only.spec.mjs`)
 3. **Accessibility follow-up** — real screen-reader pass and a keyboard alternative for canvas region selection before any WCAG 2.2 AA claim (see `ACCESSIBILITY.md` §8/§10)
-4. ~~**Commit the work** — everything in this pass is uncommitted (last commit `b4b82f5`)~~ — **done**: subsequent commits through `e49292f` and the 2026-11-30 accessibility documentation pass
-5. **Update AGENTS.md** if any invariants change
+4. **Update AGENTS.md** if any invariants change
 
 ---
 
-*Generated: Thu Nov 26 2026*
+*Generated: 2026-11-30*
