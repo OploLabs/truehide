@@ -88,6 +88,27 @@ test.describe("TrueHide — axe-core accessibility (automated pass; not a WCAG c
     expect(bad, JSON.stringify(summarize(bad), null, 2)).toHaveLength(0);
   });
 
+  test("TrueMetadata (empty state): no critical/serious violations", async ({ page }) => {
+    await page.goto("/app/truemetadata/");
+    const { violations } = await runAxe(page);
+    const bad = blocking(violations);
+    if (bad.length) test.info().annotations.push({ description: JSON.stringify(summarize(bad)), type: "a11y-blocking" });
+    else if (violations.length) test.info().annotations.push({ description: JSON.stringify(summarize(violations)), type: "a11y-advisory" });
+    expect(bad, JSON.stringify(summarize(bad), null, 2)).toHaveLength(0);
+  });
+
+  test("TrueMetadata (results view with a loaded image): no critical/serious violations", async ({ page }) => {
+    await page.goto("/app/truemetadata/");
+    await page.setInputFiles("#fileInput", "test/fixtures/blank.png");
+    await expect(page.locator("#metaPanels")).toBeVisible();
+    await page.waitForFunction(() => document.getElementById("beforeTables")?.children.length > 0);
+    const { violations } = await runAxe(page);
+    const bad = blocking(violations);
+    if (bad.length) test.info().annotations.push({ description: JSON.stringify(summarize(bad)), type: "a11y-blocking" });
+    else if (violations.length) test.info().annotations.push({ description: JSON.stringify(summarize(violations)), type: "a11y-advisory" });
+    expect(bad, JSON.stringify(summarize(bad), null, 2)).toHaveLength(0);
+  });
+
   test("shortcut help dialog: no critical/serious violations", async ({ page }) => {
     await page.goto("/app/truecrop/");
     await page.evaluate(() => window.TrueHide.showShortcutHelp());

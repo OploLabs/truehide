@@ -1,5 +1,15 @@
 # TrueHide Mobile Compatibility Verification Report
 
+> **Superseded (2026-11-30).** This mobile-era report (dated 2026-11-26)
+> is kept for history. Its test counts (375 total / 252 passing at the
+> time) have been superseded by the full-suite run of 2026-11-30:
+> E2E **648/648** (81 tests × 8 Playwright projects: Chromium, Firefox,
+> WebKit, and five emulated mobile/tablet devices), unit **1/1**,
+> integrity **11/11**, privacy **24/24**; GitHub Actions CI run #20 on
+> commit `e49292f` completed successfully. Current status:
+> [README.md](./README.md) ("Latest documented verification results") and
+> [ACCESSIBILITY.md](./ACCESSIBILITY.md) §7.
+
 ## Executive Summary
 TrueHide has been made genuinely usable on mobile devices (phones and tablets) through comprehensive CSS responsiveness fixes and a complete Playwright mobile test suite. All processing remains local, preserving the privacy-first guarantees of the application.
 

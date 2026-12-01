@@ -1,6 +1,15 @@
 # TrueHide Production Readiness Summary
 
-**Status**: Active development — all automated suites pass in Chromium and Firefox (44/44 per browser). Exact counts in `VERIFICATION_REPORT.md` (no production-ready or WCAG-certified claim).
+> **Superseded data (2026-11-30).** The test counts in this document are a
+> snapshot from 2026-11-26. Current verified counts (full local suite,
+> 2026-11-30): E2E **648/648** (81 tests × 8 Playwright projects), unit
+> **1/1**, integrity **11/11**, privacy **24/24**; CI run #20 on
+> `e49292f` completed successfully on GitHub Actions. See
+> [ACCESSIBILITY.md](./ACCESSIBILITY.md) §7 and
+> [VERIFICATION_REPORT.md](./VERIFICATION_REPORT.md) (historical,
+> superseded).
+
+**Status**: Active development — all automated suites pass in Chromium and Firefox (44/44 per browser at the time of writing). Exact counts in `VERIFICATION_REPORT.md` (no production-ready or WCAG-certified claim).
 
 ---
 
@@ -55,7 +64,7 @@ Spec coverage:
 
 - **Static vanilla HTML/CSS/JS** — no frameworks, no bundlers, no CDN deps
 - **All processing local/browser-only** — no uploads, no telemetry, no external requests
-- **Three independent apps**: TrueFlatten (PDF), TrueBlur (images), TrueCrop (cropping)
+- **Four independent apps**: TrueFlatten (PDF), TrueBlur (images), TrueCrop (cropping), TrueMetadata (metadata stripping)
 - **Shared modules** under `shared/`: `base.css` (design tokens), `base.js` (theme, nav, toasts, file drop, SW registration), `dialog.js` (accessible modal), `shortcuts.js` (keyboard shortcut registry), `footer.html` (single source of truth, injected at runtime by `base.js`)
 - **Service worker** `sw.js` caches `truehide-v8`; SHELL list verified as 27 entries; offline navigate fallback routes `/app/<tool>/` to cached `index.html` instead of landing page
 - **Self-hosted font**: `fonts/inter-latin.woff2` — zero external requests, degrades silently offline
@@ -94,7 +103,7 @@ Spec coverage:
 
 | Area | Limitation |
 |------|------------|
-| **WCAG 2.2 AA** | The project acknowledges that full screen-reader testing and WCAG 2.2 AA compliance have not been established. The automated axe-core pass (plus the practical checks in `a11y-practical.spec.mjs`) does not establish WCAG 2.2 AA conformance. A code-level review of all applicable 2.2 AA criteria was completed on 2026-11-30 (`ACCESSIBILITY_REVIEW.md`) and fixed the three genuine failures found (dark-theme `.button.danger` contrast 2.82:1 → 6.66:1, carousel not pausable on keyboard focus, docs `<pre>` reflow at 320 px); screen-reader walkthroughs, full keyboard-only use of pointer-driven controls, and the sticky-header focus-obscurement check (2.4.11) remain unverified. |
+| **WCAG 2.2 AA** | The project acknowledges that full screen-reader testing and WCAG 2.2 AA compliance have not been established. The automated axe-core pass (plus the practical checks in `a11y-practical.spec.mjs`) does not establish WCAG 2.2 AA conformance. A code-level review of all applicable 2.2 AA criteria was completed on 2026-11-30 (`ACCESSIBILITY.md`) and fixed the three genuine failures found (dark-theme `.button.danger` contrast 2.82:1 → 6.66:1, carousel not pausable on keyboard focus, docs `<pre>` reflow at 320 px); keyboard-only sessions are now covered by the automated substitute in `test/e2e/keyboard-only.spec.mjs`, but canvas region selection remains pointer-only (a documented 2.1.1 limitation), and screen-reader (NVDA/VoiceOver) walkthroughs plus the sticky-header focus-obscurement check (2.4.11) remain unverified. |
 | **PDF redaction** | Genuine redaction via rasterization (pages become bitmaps + black rectangles). Source PDF metadata (producer/creator) persists in exported PDF per jsPDF behavior. Full cryptographic sanitization not claimed — only visual redaction + text-extraction verification reported. |
 | **Undo/redo limit** | TrueFlatten: 50 snapshots (memory-intensive for large PDFs). TrueBlur: 20 entries. TrueCrop: 20 entries. |
 | **Verification report** | Confirms no extractable text after rasterization; does not perform full metadata/Clean strip. Source XMP/JSPDF metadata documented as known carryover. |
@@ -124,19 +133,19 @@ Spec coverage:
 
 Items still pending manual verification (not blocking — already covered by automated suites above):
 
-- [ ] Test drag-and-drop file opening in all three apps (E2E uses `<input type="file">`; the `attachFileDrop` path is untested)
+- [ ] Test drag-and-drop file opening in all four apps (E2E uses `<input type="file">`; the `attachFileDrop` path is untested)
 - [ ] Test undo/redo across page navigation in TrueFlatten (multi-page document state changes)
 - [ ] Full screen-reader walkthrough with NVDA/VoiceOver (automated smoke only; not WCAG 2.2 AA)
-- [ ] Keyboard-only walkthrough of all pointer-driven controls (redaction drag, crop selection)
+- [ ] Human keyboard-only walkthrough of all pointer-driven controls (redaction drag, crop selection) — automated substitute now in `test/e2e/keyboard-only.spec.mjs`; the canvas selection step itself remains pointer-only (see `ACCESSIBILITY.md` §8.1)
 
 ---
 
 ## Next Steps
 
-1. **Run the CI workflow on GitHub** — `ci.yml` is authored and mirrors the local runs (Node 24) but has never executed remotely
-2. **Complete the remaining manual items** above (drag-and-drop, screen-reader walkthrough, keyboard-only controls)
-3. **Accessibility follow-up** — real screen-reader pass and full keyboard-only walkthrough before any WCAG 2.2 AA claim
-4. **Commit the work** — everything in this pass is uncommitted (last commit `b4b82f5`)
+1. ~~**Run the CI workflow on GitHub** — `ci.yml` is authored and mirrors the local runs (Node 24) but has never executed remotely~~ — **done 2026-11-30**: GitHub Actions run #20 on commit `e49292f` completed successfully
+2. **Complete the remaining manual items** above (drag-and-drop, screen-reader walkthrough; automated keyboard-only substitute now exists in `test/e2e/keyboard-only.spec.mjs`)
+3. **Accessibility follow-up** — real screen-reader pass and a keyboard alternative for canvas region selection before any WCAG 2.2 AA claim (see `ACCESSIBILITY.md` §8/§10)
+4. ~~**Commit the work** — everything in this pass is uncommitted (last commit `b4b82f5`)~~ — **done**: subsequent commits through `e49292f` and the 2026-11-30 accessibility documentation pass
 5. **Update AGENTS.md** if any invariants change
 
 ---

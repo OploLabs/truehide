@@ -317,19 +317,22 @@ Note: `npm test` does not include `test:privacy`; run that separately.
 
 ### Latest documented verification results
 
-<sub>Verification report dated November 26, 2026.</sub>
+<sub>Full local suite run November 30, 2026. CI green on commit `e49292f`
+(GitHub Actions run #20, November 30, 2026). The November 26 report in
+`VERIFICATION_REPORT.md` is historical and has been superseded by these
+counts.</sub>
 
-| Test Suite               | Result                 |
-| ------------------------ | ---------------------- |
-| Chromium E2E             | 53/53 passed           |
-| Firefox E2E              | 53/53 passed           |
+| Test Suite               | Result                  |
+| ------------------------ | ----------------------- |
+| E2E (8 Playwright projects) | 648/648 passed (81 tests × 8 projects) |
 | Unit tests               | 1/1 passed             |
 | Asset integrity          | 11/11 passed           |
-| Privacy tests            | 3/3 passed per browser |
-| Offline tests            | 2/2 passed per browser |
-| Accessibility axe checks | 6/6 passed per browser |
+| Privacy tests            | 24/24 passed (3 tests × 8 projects) |
+| Accessibility axe checks | 8 per project (within the 648 E2E total) |
+| Keyboard-only sessions   | 4 per project (within the 648 E2E total) |
 
-**106 successful E2E test executions across Chromium and Firefox.**
+The 8 E2E projects: Chromium, Firefox, WebKit, and five emulated
+mobile/tablet viewports (320×568, 390×844, 430×932, 360×640, 768×1024).
 
 E2E coverage includes the homepage project carousel (seamless loop, hover
 pause/resume, and mobile behavior in `test/e2e/carousel.spec.mjs`).
@@ -377,7 +380,7 @@ pause/resume, and mobile behavior in `test/e2e/carousel.spec.mjs`).
 
 **Mobile verification**
 
-- 390 × 844 touch viewport.
+- Five emulated mobile/tablet viewports (320×568 through 768×1024).
 - Image editing workflows.
 - PDF editing workflows.
 - Dialog sizing.
@@ -387,20 +390,20 @@ pause/resume, and mobile behavior in `test/e2e/carousel.spec.mjs`).
 
 Automated tests do not establish complete security or accessibility certification.
 
-A code-level WCAG 2.2 AA review of all pages is documented in [ACCESSIBILITY_REVIEW.md](./ACCESSIBILITY_REVIEW.md); it found and fixed three genuine failures (dark-theme danger-button contrast, carousel pause on keyboard focus, docs code-block reflow). Full screen-reader testing and certified WCAG 2.2 AA compliance have not been established.
+A code-level WCAG 2.2 AA review of all pages is documented in [ACCESSIBILITY.md](./ACCESSIBILITY.md); it found and fixed three genuine failures (dark-theme danger-button contrast, carousel pause on keyboard focus, docs code-block reflow) and added automated keyboard-only sessions. Full screen-reader testing and certified WCAG 2.2 AA compliance have not been established.
 
-The latest documented verification report identifies these limitations:
+The verification documents identify these limitations:
 
-- No full manual NVDA or VoiceOver walkthrough.
-- Pointer-driven controls have not been fully verified for keyboard-only operation.
-- WCAG 2.2 AA conformance has not been established: the code-level review in ACCESSIBILITY_REVIEW.md verified the applicable criteria, but it does not replace manual screen-reader and keyboard-only verification.
+- No full manual NVDA or VoiceOver walkthrough (documented in [ACCESSIBILITY.md](./ACCESSIBILITY.md) §5; NVDA unavailable in the development environment, VoiceOver requires macOS).
+- Canvas region selection (crop, blur, redaction) is pointer-only and has no keyboard alternative — a documented 2.1.1 limitation ([ACCESSIBILITY.md](./ACCESSIBILITY.md) §8.1); the rest of each app session is covered by the automated keyboard-only sessions in `test/e2e/keyboard-only.spec.mjs`.
+- WCAG 2.2 AA conformance has not been established: the code-level review in [ACCESSIBILITY.md](./ACCESSIBILITY.md) verified the applicable criteria, but it does not replace manual screen-reader and keyboard-only verification.
 - Firefox WebP downloads require a different automated verification approach because of Playwright download-event limitations.
 - PDF export metadata is not completely sanitized.
 - Undo history has memory-bounded limits.
 
-The CI workflow is authored, but the verification report does not establish a successful GitHub Actions execution.
+The CI workflow (`.github/workflows/ci.yml`) executes on GitHub Actions; the latest run on `main` (run #20, commit `e49292f`) completed successfully on November 30, 2026.
 
-See [VERIFICATION_REPORT.md](./VERIFICATION_REPORT.md) for the detailed results, test methodology, and limitations.
+See [ACCESSIBILITY.md](./ACCESSIBILITY.md) for the current accessibility status and [VERIFICATION_REPORT.md](./VERIFICATION_REPORT.md) for the historical November 26, 2026 mobile report (superseded, kept for reference).
 
 ---
 
@@ -469,6 +472,7 @@ See [VERIFICATION_REPORT.md](./VERIFICATION_REPORT.md) for the detailed results,
 ├── package-lock.json
 ├── playwright.config.mjs
 │
+├── ACCESSIBILITY.md
 ├── AGENTS.md
 ├── LICENSE
 ├── PRODUCTION_READINESS_SUMMARY.md
@@ -495,7 +499,7 @@ Implemented and tested features include:
 - Reduced-motion considerations.
 - Automated axe-core checks.
 
-Automated accessibility checks are not equivalent to WCAG certification. A code-level WCAG 2.2 AA review of all pages is documented in [ACCESSIBILITY_REVIEW.md](./ACCESSIBILITY_REVIEW.md) (three failures found and fixed: dark-theme danger-button contrast, carousel pause on keyboard focus, docs code-block reflow); full screen-reader testing and certified WCAG 2.2 AA compliance have not been established.
+Automated accessibility checks are not equivalent to WCAG certification. A code-level WCAG 2.2 AA review of all pages is documented in [ACCESSIBILITY.md](./ACCESSIBILITY.md) (three failures found and fixed: dark-theme danger-button contrast, carousel pause on keyboard focus, docs code-block reflow; automated keyboard-only sessions added; canvas region selection remains a documented pointer-only limitation); full screen-reader testing and certified WCAG 2.2 AA compliance have not been established.
 
 ---
 
@@ -511,13 +515,14 @@ The project currently includes:
 - Local PDF and image processing.
 - Offline application support.
 - PWA functionality.
-- Automated Chromium and Firefox testing.
+- Automated Chromium, Firefox, WebKit, and emulated mobile testing.
 - Privacy and network verification.
 - Accessibility testing.
 - Security and verification documentation.
 
 For implementation details and known limitations, see:
 
+- [Accessibility](./ACCESSIBILITY.md)
 - [Production Readiness Summary](./PRODUCTION_READINESS_SUMMARY.md)
 - [Verification Report](./VERIFICATION_REPORT.md)
 
